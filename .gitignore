@@ -1,0 +1,40 @@
+# ── Secrets & config ─────────────────────────────────────────
+.env
+.env.local
+.env.production
+router-script/config.json
+backend/local.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+.pytest_cache/
+
+# ── Node / Vite ──────────────────────────────────────────────
+node_modules/
+.next/
+out/
+dist/
+frontend/.env
+frontend/.env.local
+
+# ── OS ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Editor ───────────────────────────────────────────────────
+.vscode/
+*.swp
+*.swo
+
+# ── Test artifacts ───────────────────────────────────────────
+test_report.*
+*.log

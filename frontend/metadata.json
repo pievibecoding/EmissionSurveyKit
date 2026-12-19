@@ -1,0 +1,6 @@
+{
+  "name": "Boiler Emission Survey Kit – Live Monitor",
+  "description": "Industrial field dashboard for monitoring live flue gas telemetry, managing boiler emission survey sessions, and exporting CSV/PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

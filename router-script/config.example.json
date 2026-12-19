@@ -1,0 +1,28 @@
+{
+  "kit_id": "kit-001",
+  "dti": {
+    "ip": "192.168.1.80",
+    "port": 502,
+    "unit_id": 1,
+    "timeout_s": 5
+  },
+  "registers": {
+    "o2_pct":      { "address": 0, "count": 1, "scale": 0.1 },
+    "co_ppm":      { "address": 1, "count": 1, "scale": 1.0 },
+    "co2_pct":     { "address": 2, "count": 1, "scale": 0.1 },
+    "nox_ppm":     { "address": 3, "count": 1, "scale": 1.0 },
+    "flue_temp_c": { "address": 4, "count": 1, "scale": 0.1 },
+    "fuel_flow":   { "address": 5, "count": 1, "scale": 0.1 }
+  },
+  "fuel_unit": "L/h",
+  "poll_interval_s": 5,
+  "backend": {
+    "url": "https://REPLACE_ME.onrender.com/api/readings",
+    "api_key": "REPLACE_ME",
+    "timeout_s": 30
+  },
+  "buffer": {
+    "max_ram_items": 720,
+    "flush_file": "/tmp/buffer.json"
+  }
+}
