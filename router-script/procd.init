@@ -1,0 +1,40 @@
+#!/bin/sh /etc/rc.common
+# OpenWrt procd init script for the Boiler Emission Survey Kit agent.
+# Install to /etc/init.d/emission-agent
+# Enable: service emission-agent enable
+# Start:  service emission-agent start
+
+USE_PROCD=1
+START=95
+STOP=10
+
+AGENT_DIR="/root/emission-agent"
+AGENT_SCRIPT="agent.py"
+CONFIG_FILE="config.json"
+PIDFILE="/var/run/emission-agent.pid"
+
+start_service() {
+    procd_open_instance
+    procd_set_param command python3 "${AGENT_DIR}/${AGENT_SCRIPT}" \
+        --config "${AGENT_DIR}/${CONFIG_FILE}"
+    procd_set_param respawn \
+        ${respawn_threshold:-3600} \
+        ${respawn_timeout:-5} \
+        ${respawn_retry:-5}
+    # respawn_retry=5: give up after 5 consecutive crashes within threshold
+    # This prevents a broken script from looping forever.
+    procd_set_param stdout 1
+    procd_set_param stderr 1
+    procd_set_param pidfile "${PIDFILE}"
+    procd_close_instance
+}
+
+stop_service() {
+    # procd sends SIGTERM automatically; agent handles it cleanly.
+    :
+}
+
+service_triggers() {
+    # Restart agent if network comes up (useful after SIM reconnect)
+    procd_add_reload_trigger "network"
+}

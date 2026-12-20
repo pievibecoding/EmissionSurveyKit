@@ -1,28 +1,63 @@
 {
+  "_comment": "Copy to config.json and fill in real values. Never commit config.json.",
+
   "kit_id": "kit-001",
+  "fuel_flow_unit": "kg/h",
+  "poll_interval_s": 4,
+  "log_memory_interval_s": 300,
+
+  "backend": {
+    "url": "https://your-backend.onrender.com/api/readings",
+    "api_key": "REPLACE_WITH_STRONG_KEY",
+    "timeout_s": 60,
+    "retry_backoff_s": 10,
+    "auth_fail_backoff_s": 300
+  },
+
   "dti": {
-    "ip": "192.168.1.80",
+    "host": "192.168.1.80",
     "port": 502,
     "unit_id": 1,
-    "timeout_s": 5
+    "connect_timeout_s": 5,
+    "recv_timeout_s": 5,
+    "reconnect_backoff_s": 5,
+    "address_offset": 0,
+    "_comment_offset": "Verify with: python agent.py --verify-addr 30602 --offset 0"
   },
-  "registers": {
-    "o2_pct":      { "address": 0, "count": 1, "scale": 0.1 },
-    "co_ppm":      { "address": 1, "count": 1, "scale": 1.0 },
-    "co2_pct":     { "address": 2, "count": 1, "scale": 0.1 },
-    "nox_ppm":     { "address": 3, "count": 1, "scale": 1.0 },
-    "flue_temp_c": { "address": 4, "count": 1, "scale": 0.1 },
-    "fuel_flow":   { "address": 5, "count": 1, "scale": 0.1 }
-  },
-  "fuel_unit": "L/h",
-  "poll_interval_s": 5,
-  "backend": {
-    "url": "https://REPLACE_ME.onrender.com/api/readings",
-    "api_key": "REPLACE_ME",
-    "timeout_s": 30
-  },
+
   "buffer": {
-    "max_ram_items": 720,
-    "flush_file": "/tmp/buffer.json"
+    "path": "/tmp/agent_buffer.jsonl",
+    "max_lines": 1440,
+    "send_batch_size": 20
+  },
+
+  "register_map": {
+    "_comment": "Manual section 9, EGA ID 1. Addresses as printed in manual.",
+    "ega_online": { "manual_addr": 11809, "fc": 2 },
+    "temp_unit_flag": { "manual_addr": 11004, "fc": 2 },
+
+    "o2":           { "manual_addr": 30602, "fc": 4, "scale": 0.01, "unit": "%" },
+    "co2":          { "manual_addr": 30603, "fc": 4, "scale": 0.01, "unit": "%" },
+    "co":           { "manual_addr": 30604, "fc": 4, "scale": 1,    "unit": "ppm" },
+    "no":           { "manual_addr": 30605, "fc": 4, "scale": 1,    "unit": "ppm" },
+    "flue_temp":    { "manual_addr": 30607, "fc": 4, "scale": 0.1,  "signed": true, "unit": "degC" },
+    "efficiency_ega": { "manual_addr": 30608, "fc": 4, "scale": 0.1, "unit": "%" },
+    "ega_error":    { "manual_addr": 30609, "fc": 4, "scale": 1 },
+    "ambient_temp": { "manual_addr": 30612, "fc": 4, "scale": 1,  "signed": true, "unit": "degC" },
+    "nox":          { "manual_addr": 30614, "fc": 4, "scale": 1,    "unit": "ppm" },
+
+    "fuel_flow": {
+      "mode": "register_pair",
+      "_comment_modes": "mode=register_pair uses 30617+30618; mode=analog_io uses 31561 with linear scaling",
+      "int_addr":  30617,
+      "dec_addr":  30618,
+      "analog_io_comment": {
+        "mode": "analog_io",
+        "manual_addr": 31561,
+        "raw_min": 0, "raw_max": 65535,
+        "eng_min": 0.0, "eng_max": 1000.0,
+        "unit": "kg/h"
+      }
+    }
   }
 }
