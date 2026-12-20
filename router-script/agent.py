@@ -78,23 +78,12 @@ def _rss_mb() -> float:
     return 0.0
 
 
-def _build_reading(kit_id: str, ts: str, values: dict) -> dict:
-    """Merge decoded values with kit_id and timestamp into the API payload."""
+def _build_reading(kit_id: str, ts: str, raw_registers: dict) -> dict:
+    """Build the payload sent to backend: kit_id, timestamp, raw register dict."""
     return {
-        "kit_id":        kit_id,
-        "recorded_at":   ts,
-        "o2_pct":        values.get("o2"),
-        "co2_pct":       values.get("co2"),
-        "co_ppm":        values.get("co"),
-        "nox_ppm":       values.get("nox"),
-        "flue_temp_c":   values.get("flue_temp"),
-        "fuel_flow":     values.get("fuel_flow"),
-        # Optional extras – null when unavailable
-        "no":            values.get("no"),
-        "efficiency_ega": values.get("efficiency_ega"),
-        "ambient_temp":  values.get("ambient_temp"),
-        "ega_error":     values.get("ega_error"),
-        "ega_online":    values.get("ega_online"),
+        "kit_id":      kit_id,
+        "recorded_at": ts,
+        "registers":   raw_registers,   # {manual_addr_str: raw_int}
     }
 
 
@@ -156,12 +145,12 @@ def run(cfg: dict) -> None:
         # -- 2. Poll DTI ---------------------------------------------------
         ts = _utc_now()
         try:
-            values = decoder.read_all(client, cfg, temp_flag)
+            raw_registers = decoder.read_all_raw(client, cfg)
         except Exception as exc:
             log.error("Unexpected read error: %s", exc)
-            values = decoder._null_payload(cfg)
+            raw_registers = {}
 
-        reading = _build_reading(kit_id, ts, values)
+        reading = _build_reading(kit_id, ts, raw_registers)
 
         # -- 3. Send new reading -------------------------------------------
         result = sender.send_one(reading)

@@ -1,6 +1,7 @@
 import { Eye, EyeOff, Moon, RotateCcw, Sun } from 'lucide-react';
 import { useState } from 'react';
 import { DecimalInput } from '../components/DecimalInput';
+import { RegisterMapTable } from '../components/RegisterMapTable';
 import {
   DEFAULT_API_BASE_URL,
   DEFAULT_COMBUSTION,
@@ -661,6 +662,16 @@ export function SettingsView({
           ))}
         </div>
       </section>
+      {/* Register Map – commissioning debug tab */}
+      {!settings.mockMode && (
+        <section className="rounded-md border border-[#D5DBE3] dark:border-[#243041] bg-white dark:bg-[#121821] p-5">
+          <RegisterMapTable
+            apiBaseUrl={settings.apiBaseUrl}
+            apiKey={apiKey}
+            kitId={selectedKitId}
+          />
+        </section>
+      )}
     </div>
   );
 }

@@ -51,6 +51,7 @@ def get_connection() -> Any:
 
 def run_migrations() -> None:
     """Apply all numbered SQL migration files on startup."""
+    import re
     conn = get_connection()
     migrations_dir = pathlib.Path(__file__).parent.parent.parent / "migrations"
     for sql_file in sorted(migrations_dir.glob("*.sql")):
@@ -59,7 +60,27 @@ def run_migrations() -> None:
             conn.executescript(sql)
             conn.commit()
         else:
-            conn.executescript(sql)   # sqlite3 also has executescript
+            # Run each statement individually so idempotent migrations
+            # (e.g. ADD COLUMN that already exists) don't abort the whole file
+            statements = [s.strip() for s in re.split(r";\s*\n", sql) if s.strip()]
+            for stmt in statements:
+                # Skip comment-only lines
+                clean = "\n".join(
+                    l for l in stmt.splitlines() if not l.strip().startswith("--")
+                ).strip()
+                if not clean:
+                    continue
+                try:
+                    conn.execute(clean)
+                    conn.commit()
+                except Exception as exc:
+                    msg = str(exc)
+                    if any(k in msg for k in (
+                        "duplicate column name",
+                        "already exists",
+                    )):
+                        continue
+                    raise
 
 
 # FastAPI dependency

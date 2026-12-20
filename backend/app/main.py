@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.database import run_migrations
-from app.api.routes import kits, readings, reports, sessions
+from app.api.routes import kits, readings, register_map, reports, sessions
 
 logging.basicConfig(level=settings.log_level)
 logger = logging.getLogger(__name__)
@@ -36,6 +36,7 @@ app.add_middleware(
 
 app.include_router(kits.router)
 app.include_router(readings.router)
+app.include_router(register_map.router)
 app.include_router(reports.router)
 app.include_router(sessions.router)
 
