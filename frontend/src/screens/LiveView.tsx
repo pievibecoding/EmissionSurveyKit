@@ -83,6 +83,9 @@ export function LiveView({
   const connectionStatus = getConnectionStatus(effectiveLastSeen, nowMs);
   const isDark = settings.theme === 'dark';
 
+  // Khi offline hoặc data quá cũ (> 60s), không hiển thị số cũ trên gauge
+  const displayReading = connectionStatus === 'offline' ? null : latestReading;
+
   const resolvedRanges = PARAMETER_ORDER.reduce(
     (acc, key) => {
       acc[key] = resolveGaugeRange(key, gaugeRanges[key], historyReadings, settings.fuelFlowUnit);
@@ -91,20 +94,20 @@ export function LiveView({
     {} as Record<ParameterKey, { min: number; max: number; isAuto: boolean }>,
   );
 
-  const excessAirPct = calculateExcessAirPercent(latestReading?.o2);
+  const excessAirPct = calculateExcessAirPercent(displayReading?.o2);
   const efficiencyPct = calculateCombustionEfficiency(
-    latestReading?.flue_temp,
-    latestReading?.o2,
+    displayReading?.flue_temp,
+    displayReading?.o2,
     settings.combustion,
   );
   const coRefPpm = calculateCorrectedToRefO2(
-    latestReading?.co,
-    latestReading?.o2,
+    displayReading?.co,
+    displayReading?.o2,
     settings.combustion.referenceO2,
   );
   const noxRefPpm = calculateCorrectedToRefO2(
-    latestReading?.nox,
-    latestReading?.o2,
+    displayReading?.nox,
+    displayReading?.o2,
     settings.combustion.referenceO2,
   );
 
@@ -211,8 +214,8 @@ export function LiveView({
           <GaugeCard
             key={key}
             paramKey={key}
-            rawValue={latestReading ? latestReading[key] : null}
-            timestamp={latestReading?.ts ?? null}
+            rawValue={displayReading ? displayReading[key] : null}
+            timestamp={displayReading?.ts ?? null}
             limits={settings.limits}
             fuelFlowUnit={settings.fuelFlowUnit}
             rangeMin={resolvedRanges[key].min}
@@ -275,7 +278,7 @@ export function LiveView({
 
       {/* EGA-style Emissions Summary Table */}
       <EmissionsSummaryTable
-        reading={latestReading}
+        reading={displayReading}
         limits={settings.limits}
         fuelFlowUnit={settings.fuelFlowUnit}
       />
