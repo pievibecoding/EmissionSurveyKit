@@ -82,6 +82,7 @@ export interface ParameterMeta {
   symbol: string;
   label: string;
   shortLabel: string;
+  pdfLabel: string;   // ASCII-safe label for jsPDF (no Unicode subscripts)
   unit: string;
   decimals: number;
   gaugeMin: number;
@@ -97,6 +98,7 @@ export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
     symbol: 'O₂',
     label: 'Oxygen (O₂)',
     shortLabel: 'O₂',
+    pdfLabel: 'Oxygen (O2)',
     unit: '%',
     decimals: 2,
     gaugeMin: 0,
@@ -110,6 +112,7 @@ export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
     symbol: 'CO₂',
     label: 'Carbon Dioxide (CO₂)',
     shortLabel: 'CO₂',
+    pdfLabel: 'Carbon Dioxide (CO2)',
     unit: '%',
     decimals: 2,
     gaugeMin: 0,
@@ -123,6 +126,7 @@ export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
     symbol: 'CO',
     label: 'Carbon Monoxide (CO)',
     shortLabel: 'CO',
+    pdfLabel: 'Carbon Monoxide (CO)',
     unit: 'ppm',
     decimals: 0,
     gaugeMin: 0,
@@ -136,6 +140,7 @@ export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
     symbol: 'NOx',
     label: 'Nitrogen Oxides (NOx)',
     shortLabel: 'NOx',
+    pdfLabel: 'Nitrogen Oxides (NOx)',
     unit: 'ppm',
     decimals: 0,
     gaugeMin: 0,
@@ -149,6 +154,7 @@ export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
     symbol: 'T',
     label: 'Flue Gas Temp',
     shortLabel: 'Flue Temp',
+    pdfLabel: 'Flue Gas Temp',
     unit: '°C',
     decimals: 1,
     gaugeMin: 0,
@@ -162,6 +168,7 @@ export const PARAMETER_META: Record<ParameterKey, ParameterMeta> = {
     symbol: 'FF',
     label: 'Fuel Flow',
     shortLabel: 'Fuel Flow',
+    pdfLabel: 'Fuel Flow',
     unit: 'kg/h',
     decimals: 1,
     gaugeMin: 0,

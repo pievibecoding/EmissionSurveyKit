@@ -326,7 +326,7 @@ export function exportSessionPdf(params: {
   const tableBody = stats.map((row) => {
     const meta = getMetricMeta(row.key, fuelFlowUnit, combustion.referenceO2);
     const base = [
-      `${row.label} (${row.unit})`,
+      `${meta.pdfLabel} (${row.unit})`,
       formatNumber(row.min, meta.decimals),
       formatNumber(row.avg, meta.decimals),
       formatNumber(row.max, meta.decimals),

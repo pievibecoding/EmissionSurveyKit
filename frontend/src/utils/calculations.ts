@@ -179,11 +179,12 @@ export function getMetricMeta(
   key: ChartMetricKey,
   fuelFlowUnit: FuelFlowUnit,
   refO2 = 3,
-): { symbol: string; label: string; shortLabel: string; unit: string; decimals: number } {
+): { symbol: string; label: string; pdfLabel: string; shortLabel: string; unit: string; decimals: number } {
   if (key === 'excess_air') {
     return {
       symbol: 'EA',
       label: 'Excess Air',
+      pdfLabel: 'Excess Air',
       shortLabel: 'Excess Air',
       unit: '%',
       decimals: 1,
@@ -193,6 +194,7 @@ export function getMetricMeta(
     return {
       symbol: 'η',
       label: 'Efficiency (Siegert)',
+      pdfLabel: 'Efficiency (Siegert)',
       shortLabel: 'Efficiency',
       unit: '%',
       decimals: 1,
@@ -202,6 +204,7 @@ export function getMetricMeta(
     return {
       symbol: 'CO',
       label: `CO @ ${refO2}% O₂`,
+      pdfLabel: `CO @ ${refO2}% O2`,
       shortLabel: `CO @ ref O₂`,
       unit: 'ppm',
       decimals: 0,
@@ -211,6 +214,7 @@ export function getMetricMeta(
     return {
       symbol: 'NOx',
       label: `NOx @ ${refO2}% O₂`,
+      pdfLabel: `NOx @ ${refO2}% O2`,
       shortLabel: `NOx @ ref O₂`,
       unit: 'ppm',
       decimals: 0,
@@ -220,6 +224,7 @@ export function getMetricMeta(
     return {
       symbol: 'FF',
       label: 'Fuel Flow',
+      pdfLabel: 'Fuel Flow',
       shortLabel: 'Fuel Flow',
       unit: FUEL_FLOW_UNITS[fuelFlowUnit].label,
       decimals: FUEL_FLOW_UNITS[fuelFlowUnit].decimals,
@@ -229,6 +234,7 @@ export function getMetricMeta(
   return {
     symbol: meta.symbol,
     label: meta.label,
+    pdfLabel: meta.pdfLabel,
     shortLabel: meta.shortLabel,
     unit: meta.unit,
     decimals: meta.decimals,
