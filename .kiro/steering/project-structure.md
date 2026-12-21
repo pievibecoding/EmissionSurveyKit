@@ -48,7 +48,6 @@ EmissionSurveyKit/
 │   │   └── 002_sessions.sql             # sessions table
 │   ├── requirements.txt                 # Dev (sqlite3, không cần libsql)
 │   ├── requirements-prod.txt            # Prod (thêm libsql-experimental)
-│   ├── render.yaml                      # Render deploy config
 │   └── .env.example
 │
 ├── frontend/                            # React 19 + Vite + Tailwind – deploy Render Static
@@ -80,6 +79,7 @@ EmissionSurveyKit/
 │   ├── register-map.md                  # Modbus register map DTI80100 (PLACEHOLDER)
 │   └── architecture.png                 # Sơ đồ 3-zone (TODO: copy vào đây)
 │
+├── render.yaml                          # Render Blueprint config (rootDir: backend)
 ├── AGENTS.md                            # Quick reference cho AI (patterns, file map)
 ├── .env.example                         # Root env template
 ├── .gitignore

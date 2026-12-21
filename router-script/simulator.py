@@ -114,16 +114,25 @@ class ModbusSimulator:
         srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         srv.bind((self.host, self.port))
         srv.listen(5)
+        srv.settimeout(1.0)   # allow accept() to unblock for Ctrl+C check
         log.info("Simulator listening on %s:%d  offset=%d  dropout=%.2f",
                  self.host, self.port, self.offset, self.dropout_rate)
-        while True:
-            try:
-                conn, addr = srv.accept()
-                log.info("Client connected from %s", addr)
-                t = threading.Thread(target=self._handle, args=(conn,), daemon=True)
-                t.start()
-            except Exception as exc:
-                log.error("Accept error: %s", exc)
+        log.info("Press Ctrl+C to stop")
+        try:
+            while True:
+                try:
+                    conn, addr = srv.accept()
+                    log.info("Client connected from %s", addr)
+                    t = threading.Thread(target=self._handle, args=(conn,), daemon=True)
+                    t.start()
+                except socket.timeout:
+                    continue   # loop back to check for KeyboardInterrupt
+                except Exception as exc:
+                    log.error("Accept error: %s", exc)
+        except KeyboardInterrupt:
+            log.info("Simulator stopped (Ctrl+C)")
+        finally:
+            srv.close()
 
     def _handle(self, conn: socket.socket) -> None:
         try:
