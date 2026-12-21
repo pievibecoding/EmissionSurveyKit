@@ -25,6 +25,7 @@ import decoder
 import http_sender as sender_module
 from buffer import ReadingBuffer
 from modbus_client import ModbusClient
+from session_checker import SessionChecker
 
 # ------------------------------------------------------------------ #
 # Logging – plain timestamps, stdout for OpenWrt logread              #
@@ -97,6 +98,7 @@ def run(cfg: dict) -> None:
     buf_cfg  = cfg["buffer"]
     poll_s   = cfg["poll_interval_s"]
     mem_int  = cfg["log_memory_interval_s"]
+    sess_int = cfg.get("session_poll_interval_s", 10)
 
     client = ModbusClient(
         host              = dti_cfg["host"],
@@ -121,17 +123,31 @@ def run(cfg: dict) -> None:
         auth_fail_backoff_s = cfg["backend"]["auth_fail_backoff_s"],
     )
 
+    session = SessionChecker(
+        base_url        = cfg["backend"]["url"],
+        kit_id          = kit_id,
+        timeout_s       = cfg["backend"]["timeout_s"],
+        poll_interval_s = sess_int,
+    )
+
     # Read temperature unit flag once at startup
     temp_flag = decoder.read_startup_flags(client, cfg)
 
+    # Check session state immediately on startup
+    session.force_refresh()
+
     last_mem_log = time.monotonic()
-    log.info("Agent started: kit_id=%s poll=%.1fs", kit_id, poll_s)
+    log.info("Agent started: kit_id=%s poll=%.1fs session_poll=%.1fs",
+             kit_id, poll_s, sess_int)
 
     while _running:
         cycle_start = time.monotonic()
 
-        # -- 1. Flush buffered readings before sending new ones ----------
-        if not buffer.is_empty():
+        # -- 0. Refresh session state (non-blocking, rate-limited) --------
+        session.refresh_if_due()
+
+        # -- 1. Flush buffered readings (only when armed) ------------------
+        if session.armed and not buffer.is_empty():
             batch = buffer.pop_batch()
             log.info("Resending %d buffered reading(s)…", len(batch))
             sent, status = sender.send_batch(batch)
@@ -139,7 +155,6 @@ def run(cfg: dict) -> None:
                 buffer.confirm_sent(sent)
                 log.info("Resent %d, buffer now %d", len(sent), buffer.size())
             if status == "auth":
-                # Auth failure: stop resending, long backoff already applied
                 pass
 
         # -- 2. Poll DTI ---------------------------------------------------
@@ -150,27 +165,30 @@ def run(cfg: dict) -> None:
             log.error("Unexpected read error: %s", exc)
             raw_registers = {}
 
-        reading = _build_reading(kit_id, ts, raw_registers)
+        # -- 3. Skip push if no active session ----------------------------
+        if not session.armed:
+            log.debug("No active session – data not pushed")
+        else:
+            reading = _build_reading(kit_id, ts, raw_registers)
 
-        # -- 3. Send new reading -------------------------------------------
-        result = sender.send_one(reading)
-        if result == "error":
-            log.warning("Send failed; buffering (buffer=%d)", buffer.size() + 1)
-            buffer.push(reading)
-        elif result == "ok":
-            log.debug("Sent OK: %s", ts)
-        # "dedup" and "auth" handled inside send_one
+            # -- 4. Send new reading ---------------------------------------
+            result = sender.send_one(reading)
+            if result == "error":
+                log.warning("Send failed; buffering (buffer=%d)", buffer.size() + 1)
+                buffer.push(reading)
+            elif result == "ok":
+                log.debug("Sent OK: %s", ts)
 
-        # -- 4. Periodic memory log ----------------------------------------
+        # -- 5. Periodic memory log ----------------------------------------
         now = time.monotonic()
         if now - last_mem_log >= mem_int:
-            log.info("Memory: %.1f MB  Buffer: %d readings", _rss_mb(), buffer.size())
+            log.info("Memory: %.1f MB  Buffer: %d readings  Armed: %s",
+                     _rss_mb(), buffer.size(), session.armed)
             last_mem_log = now
 
-        # -- 5. Sleep remainder of poll interval ---------------------------
+        # -- 6. Sleep remainder of poll interval ---------------------------
         elapsed = time.monotonic() - cycle_start
         sleep_s = max(0.0, poll_s - elapsed)
-        # Interruptible sleep: break into 0.5s slices so SIGTERM is responsive
         slept = 0.0
         while slept < sleep_s and _running:
             time.sleep(min(0.5, sleep_s - slept))

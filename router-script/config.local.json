@@ -4,6 +4,7 @@
   "fuel_flow_unit": "kg/h",
   "poll_interval_s": 4,
   "log_memory_interval_s": 30,
+  "session_poll_interval_s": 10,
   "backend": {
     "url": "http://localhost:8000/api/readings",
     "api_key": "dev-insecure-key",
