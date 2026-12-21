@@ -3,10 +3,8 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.database import get_db
-from app.core.security import verify_api_key
 from app.models.session import SessionCreate, SessionResponse
 from app.services import sessions_service
-from fastapi import Security
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
@@ -27,7 +25,6 @@ def get_sessions(
 )
 def start_session(
     payload: SessionCreate,
-    _: str = Security(verify_api_key),
     db: Any = Depends(get_db),
 ) -> SessionResponse:
     return sessions_service.create_session(db, payload)
@@ -40,7 +37,6 @@ def start_session(
 )
 def stop_session(
     session_id: str,
-    _: str = Security(verify_api_key),
     db: Any = Depends(get_db),
 ) -> SessionResponse:
     result = sessions_service.stop_session(db, session_id)

@@ -251,8 +251,8 @@ export class BoilerApiClient {
 
     const qs = new URLSearchParams({
       kit_id: kitId,
-      from: fromIso,
-      to: toIso,
+      from_ts: fromIso,
+      to_ts: toIso,
       step: String(effectiveStep),
     });
     const raw = await this.request<Reading[]>(`/api/readings?${qs.toString()}`, { method: 'GET' });
