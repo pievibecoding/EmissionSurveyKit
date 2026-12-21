@@ -1,6 +1,7 @@
 services:
+  # ── Backend (FastAPI) ─────────────────────────────────────────────────────
   - type: web
-    name: emission-survey-backend
+    name: emission-survey-kit
     runtime: python
     rootDir: backend
     plan: free
@@ -19,3 +20,23 @@ services:
         value: production
       - key: LOG_LEVEL
         value: INFO
+
+  # ── Frontend (React + Vite static site) ──────────────────────────────────
+  - type: web
+    name: emission-survey-kit-ui
+    runtime: static
+    rootDir: frontend
+    plan: free
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://emission-survey-kit.onrender.com
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
