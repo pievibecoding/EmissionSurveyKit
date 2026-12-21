@@ -20,9 +20,9 @@ _use_libsql: bool = False  # set during initialise()
 
 
 def _init_libsql() -> Any:
-    import libsql_experimental as libsql  # type: ignore[import]
+    import libsql  # type: ignore[import]
     return libsql.connect(
-        database=settings.turso_database_url,
+        settings.turso_database_url,
         auth_token=settings.turso_auth_token,
     )
 
