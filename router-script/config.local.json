@@ -1,0 +1,42 @@
+{
+  "_comment": "Local test config – simulator on localhost:5020, backend on localhost:8000",
+  "kit_id": "kit-001",
+  "fuel_flow_unit": "kg/h",
+  "poll_interval_s": 4,
+  "log_memory_interval_s": 30,
+  "backend": {
+    "url": "http://localhost:8000/api/readings",
+    "api_key": "dev-insecure-key",
+    "timeout_s": 60,
+    "retry_backoff_s": 10,
+    "auth_fail_backoff_s": 300
+  },
+  "dti": {
+    "host": "127.0.0.1",
+    "port": 5020,
+    "unit_id": 1,
+    "connect_timeout_s": 5,
+    "recv_timeout_s": 5,
+    "reconnect_backoff_s": 5,
+    "address_offset": 0
+  },
+  "buffer": {
+    "path": "/tmp/agent_buffer.jsonl",
+    "max_lines": 100,
+    "send_batch_size": 5
+  },
+  "register_map": {
+    "ega_online":     { "manual_addr": 11809, "fc": 2 },
+    "temp_unit_flag": { "manual_addr": 11004, "fc": 2 },
+    "o2":             { "manual_addr": 30602, "fc": 4, "scale": 0.01 },
+    "co2":            { "manual_addr": 30603, "fc": 4, "scale": 0.01 },
+    "co":             { "manual_addr": 30604, "fc": 4, "scale": 1 },
+    "no":             { "manual_addr": 30605, "fc": 4, "scale": 1 },
+    "flue_temp":      { "manual_addr": 30607, "fc": 4, "scale": 0.1, "signed": true },
+    "efficiency_ega": { "manual_addr": 30608, "fc": 4, "scale": 0.1 },
+    "ega_error":      { "manual_addr": 30609, "fc": 4, "scale": 1 },
+    "ambient_temp":   { "manual_addr": 30612, "fc": 4, "scale": 1, "signed": true },
+    "nox":            { "manual_addr": 30614, "fc": 4, "scale": 1 },
+    "fuel_flow":      { "mode": "register_pair", "int_addr": 30617, "dec_addr": 30618 }
+  }
+}

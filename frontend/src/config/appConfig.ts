@@ -207,7 +207,7 @@ export const DEFAULT_GAUGE_RANGES: Record<ParameterKey, { min: number; max: numb
 
 export const DEFAULT_SETTINGS: AppSettings = {
   apiBaseUrl: DEFAULT_API_BASE_URL,
-  mockMode: true,
+  mockMode: false,
   fuelFlowUnit: 'kg/h',
   theme: 'light', // Default LIGHT theme matching Autoflame Mk8 / EGA EVO screens
   limits: { ...DEFAULT_SURVEY_LIMITS },
