@@ -172,33 +172,40 @@ export function SettingsView({
           </p>
         </div>
 
-        <div className="space-y-1.5">
-          <label htmlFor="api-key-input" className="block text-sm font-medium text-[#141923] dark:text-[#F1F5F9]">
-            API Key (<span className="font-mono text-xs">X-API-Key</span> header)
-          </label>
-          <div className="relative">
-            <input
-              id="api-key-input"
-              type={showKey ? 'text' : 'password'}
-              value={apiKey}
-              onChange={(e) => onUpdateApiKey(e.target.value)}
-              autoComplete="off"
-              placeholder="Enter backend API key"
-              className={`${inputClass} pr-11`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey((prev) => !prev)}
-              aria-label={showKey ? 'Hide API key' : 'Show API key'}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white min-h-[36px] min-w-[36px] flex items-center justify-center"
-            >
-              {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
+        {/* API Key – collapsed by default, only needed for direct API debugging */}
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 select-none list-none flex items-center gap-1.5">
+            <span className="transition-transform group-open:rotate-90">▶</span>
+            Advanced – API Key
+          </summary>
+          <div className="mt-3 space-y-1.5">
+            <label htmlFor="api-key-input" className="block text-sm font-medium text-[#141923] dark:text-[#F1F5F9]">
+              API Key (<span className="font-mono text-xs">X-API-Key</span> header)
+            </label>
+            <div className="relative">
+              <input
+                id="api-key-input"
+                type={showKey ? 'text' : 'password'}
+                value={apiKey}
+                onChange={(e) => onUpdateApiKey(e.target.value)}
+                autoComplete="off"
+                placeholder="Enter backend API key"
+                className={`${inputClass} pr-11`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowKey((prev) => !prev)}
+                aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white min-h-[36px] min-w-[36px] flex items-center justify-center"
+              >
+                {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Stored in memory only — never written to localStorage and cleared on page reload.
+            </p>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Stored in memory only — never written to localStorage and cleared on page reload.
-          </p>
-        </div>
+        </details>
 
         <div className="flex flex-wrap items-center gap-3">
           <button
