@@ -121,6 +121,11 @@ export function SessionsView({
               </div>
             </div>
           </div>
+          {error && (
+            <p className="mt-3 text-sm font-mono text-[#E31E24] dark:text-red-400">
+              ⚠ {error} — Check API key in Settings.
+            </p>
+          )}
         </section>
       ) : (
         <section className="rounded-md border border-[#D5DBE3] dark:border-[#243041] bg-white dark:bg-[#121821] p-5">
